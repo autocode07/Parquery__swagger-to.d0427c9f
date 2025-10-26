@@ -1,0 +1,544 @@
+[
+  {
+    "consumes": [],
+    "description": "The Products endpoint returns information about the Uber products offered at a given location.",
+    "line": 14,
+    "method": "get",
+    "operation_id": "products",
+    "parameters": [
+      {
+        "description": "Latitude component of location.",
+        "in_what": "query",
+        "json_schema": {
+          "identifier": "",
+          "text": ""
+        },
+        "line": 20,
+        "name": "latitude",
+        "required": true,
+        "typedef": {
+          "description": "",
+          "format": "double",
+          "identifier": "",
+          "json_schema": {
+            "identifier": "",
+            "text": ""
+          },
+          "line": 0,
+          "pattern": "",
+          "type": "number"
+        }
+      },
+      {
+        "description": "Longitude component of location.",
+        "in_what": "query",
+        "json_schema": {
+          "identifier": "",
+          "text": ""
+        },
+        "line": 26,
+        "name": "longitude",
+        "required": true,
+        "typedef": {
+          "description": "",
+          "format": "double",
+          "identifier": "",
+          "json_schema": {
+            "identifier": "",
+            "text": ""
+          },
+          "line": 0,
+          "pattern": "",
+          "type": "number"
+        }
+      }
+    ],
+    "path": "/products",
+    "produces": [
+      "application/json"
+    ],
+    "responses": {
+      "200": {
+        "code": "200",
+        "description": "An array of products",
+        "line": 36,
+        "typedef": "reference to a typedef with identifier ProductMap"
+      },
+      "default": {
+        "code": "default",
+        "description": "Unexpected error",
+        "line": 40,
+        "typedef": null
+      }
+    }
+  },
+  {
+    "consumes": [],
+    "description": "The Price Estimates endpoint returns an estimated price range for each product offered at a given\nlocation. The price estimate is provided as a formatted string with the full price range and the localized\ncurrency symbol.",
+    "line": 43,
+    "method": "get",
+    "operation_id": "estimates_price",
+    "parameters": [
+      {
+        "description": "Latitude component of start location.",
+        "in_what": "path",
+        "json_schema": {
+          "identifier": "",
+          "text": ""
+        },
+        "line": 51,
+        "name": "start_latitude",
+        "required": true,
+        "typedef": {
+          "description": "",
+          "format": "double",
+          "identifier": "",
+          "json_schema": {
+            "identifier": "",
+            "text": ""
+          },
+          "line": 0,
+          "pattern": "",
+          "type": "number"
+        }
+      },
+      {
+        "description": "Longitude component of start location.",
+        "in_what": "path",
+        "json_schema": {
+          "identifier": "",
+          "text": ""
+        },
+        "line": 57,
+        "name": "start_longitude",
+        "required": true,
+        "typedef": {
+          "description": "",
+          "format": "double",
+          "identifier": "",
+          "json_schema": {
+            "identifier": "",
+            "text": ""
+          },
+          "line": 0,
+          "pattern": "",
+          "type": "number"
+        }
+      },
+      {
+        "description": "Latitude component of end location.",
+        "in_what": "path",
+        "json_schema": {
+          "identifier": "",
+          "text": ""
+        },
+        "line": 63,
+        "name": "end_latitude",
+        "required": true,
+        "typedef": {
+          "description": "",
+          "format": "double",
+          "identifier": "",
+          "json_schema": {
+            "identifier": "",
+            "text": ""
+          },
+          "line": 0,
+          "pattern": "",
+          "type": "number"
+        }
+      },
+      {
+        "description": "Longitude component of end location.",
+        "in_what": "path",
+        "json_schema": {
+          "identifier": "",
+          "text": ""
+        },
+        "line": 69,
+        "name": "end_longitude",
+        "required": true,
+        "typedef": {
+          "description": "",
+          "format": "double",
+          "identifier": "",
+          "json_schema": {
+            "identifier": "",
+            "text": ""
+          },
+          "line": 0,
+          "pattern": "",
+          "type": "number"
+        }
+      },
+      {
+        "description": "A maximum number of lines in the produced json.",
+        "in_what": "query",
+        "json_schema": {
+          "identifier": "",
+          "text": ""
+        },
+        "line": 75,
+        "name": "max_lines",
+        "required": false,
+        "typedef": {
+          "description": "",
+          "format": "int32",
+          "identifier": "",
+          "json_schema": {
+            "identifier": "",
+            "text": ""
+          },
+          "line": 0,
+          "pattern": "",
+          "type": "integer"
+        }
+      }
+    ],
+    "path": "/estimates/price/{start_latitude}/{start_longitude}/{end_latitude}/{end_longitude}",
+    "produces": [
+      "application/json"
+    ],
+    "responses": {
+      "200": {
+        "code": "200",
+        "description": "An array of price estimates by product",
+        "line": 85,
+        "typedef": "reference to a typedef with identifier PriceEstimateArray"
+      },
+      "default": {
+        "code": "default",
+        "description": "Unexpected error",
+        "line": 89,
+        "typedef": null
+      }
+    }
+  },
+  {
+    "consumes": [],
+    "description": "The Time Estimates endpoint returns ETAs for all products.",
+    "line": 92,
+    "method": "get",
+    "operation_id": "estimates_time",
+    "parameters": [
+      {
+        "description": "Latitude component of start location.",
+        "in_what": "query",
+        "json_schema": {
+          "identifier": "",
+          "text": ""
+        },
+        "line": 97,
+        "name": "start_latitude",
+        "required": true,
+        "typedef": {
+          "description": "",
+          "format": "double",
+          "identifier": "",
+          "json_schema": {
+            "identifier": "",
+            "text": ""
+          },
+          "line": 0,
+          "pattern": "",
+          "type": "number"
+        }
+      },
+      {
+        "description": "Longitude component of start location.",
+        "in_what": "query",
+        "json_schema": {
+          "identifier": "",
+          "text": ""
+        },
+        "line": 103,
+        "name": "start_longitude",
+        "required": true,
+        "typedef": {
+          "description": "",
+          "format": "double",
+          "identifier": "",
+          "json_schema": {
+            "identifier": "",
+            "text": ""
+          },
+          "line": 0,
+          "pattern": "",
+          "type": "number"
+        }
+      },
+      {
+        "description": "Unique customer identifier to be used for experience customization.",
+        "in_what": "query",
+        "json_schema": {
+          "identifier": "",
+          "text": ""
+        },
+        "line": 109,
+        "name": "customer_uuid",
+        "required": false,
+        "typedef": {
+          "description": "",
+          "format": "uuid",
+          "identifier": "",
+          "json_schema": {
+            "identifier": "",
+            "text": ""
+          },
+          "line": 0,
+          "pattern": "",
+          "type": "string"
+        }
+      },
+      {
+        "description": "Unique identifier representing a specific product for a given latitude & longitude.",
+        "in_what": "query",
+        "json_schema": {
+          "identifier": "",
+          "text": ""
+        },
+        "line": 114,
+        "name": "product_id",
+        "required": false,
+        "typedef": {
+          "description": "",
+          "format": "",
+          "identifier": "",
+          "json_schema": {
+            "identifier": "",
+            "text": ""
+          },
+          "line": 0,
+          "pattern": "",
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/estimates/time",
+    "produces": [
+      "application/json"
+    ],
+    "responses": {
+      "200": {
+        "code": "200",
+        "description": "An array of products",
+        "line": 122,
+        "typedef": "reference to a typedef with identifier ProductMap"
+      },
+      "default": {
+        "code": "default",
+        "description": "Unexpected error",
+        "line": 126,
+        "typedef": null
+      }
+    }
+  },
+  {
+    "consumes": [
+      "application/json"
+    ],
+    "description": "Update an User Profile.",
+    "line": 129,
+    "method": "patch",
+    "operation_id": "update_me",
+    "parameters": [
+      {
+        "description": "profile of a user to update",
+        "in_what": "body",
+        "json_schema": {
+          "identifier": "Profile",
+          "text": "{\n  \"title\": \"Profile\",\n  \"$schema\": \"http://json-schema.org/draft-04/schema#\",\n  \"definitions\": {\n    \"Profile\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"first_name\": {\n          \"type\": \"string\",\n          \"description\": \"First name of the Uber user.\"\n        },\n        \"last_name\": {\n          \"type\": \"string\",\n          \"description\": \"Last name of the Uber user.\"\n        },\n        \"email\": {\n          \"type\": \"string\",\n          \"description\": \"Email address of the Uber user\"\n        },\n        \"picture\": {\n          \"type\": \"string\",\n          \"description\": \"Image URL of the Uber user.\"\n        },\n        \"promo_code\": {\n          \"type\": \"string\",\n          \"description\": \"Promo code of the Uber user.\"\n        }\n      },\n      \"required\": [\n        \"last_name\",\n        \"email\",\n        \"picture\"\n      ]\n    }\n  },\n  \"$ref\": \"#/definitions/Profile\"\n}"
+        },
+        "line": 138,
+        "name": "update_user",
+        "required": true,
+        "typedef": "reference to a typedef with identifier Profile"
+      }
+    ],
+    "path": "/me",
+    "produces": [
+      "application/json"
+    ],
+    "responses": {
+      "200": {
+        "code": "200",
+        "description": "Previous profile information for a user",
+        "line": 146,
+        "typedef": "reference to a typedef with identifier Profile"
+      },
+      "default": {
+        "code": "default",
+        "description": "Unexpected error",
+        "line": 150,
+        "typedef": null
+      }
+    }
+  },
+  {
+    "consumes": [
+      "multipart/form-data"
+    ],
+    "description": "Upload information about an User.",
+    "line": 153,
+    "method": "patch",
+    "operation_id": "upload_infos",
+    "parameters": [
+      {
+        "description": "identifies a user.",
+        "in_what": "formData",
+        "json_schema": {
+          "identifier": "",
+          "text": ""
+        },
+        "line": 160,
+        "name": "user_id",
+        "required": true,
+        "typedef": {
+          "description": "",
+          "format": "",
+          "identifier": "",
+          "json_schema": {
+            "identifier": "",
+            "text": ""
+          },
+          "line": 0,
+          "pattern": "",
+          "type": "string"
+        }
+      },
+      {
+        "description": "contains the user image encoded in JPEG as a multi-value field.",
+        "in_what": "formData",
+        "json_schema": {
+          "identifier": "",
+          "text": ""
+        },
+        "line": 165,
+        "name": "profile_picture",
+        "required": true,
+        "typedef": {
+          "description": "",
+          "format": "",
+          "identifier": "",
+          "json_schema": {
+            "identifier": "",
+            "text": ""
+          },
+          "line": 0,
+          "pattern": "",
+          "type": "file"
+        }
+      },
+      {
+        "description": "is the user's birth date.",
+        "in_what": "formData",
+        "json_schema": {
+          "identifier": "",
+          "text": ""
+        },
+        "line": 170,
+        "name": "birthday",
+        "required": false,
+        "typedef": {
+          "description": "",
+          "format": "",
+          "identifier": "",
+          "json_schema": {
+            "identifier": "",
+            "text": ""
+          },
+          "line": 0,
+          "pattern": "",
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/upload_infos",
+    "produces": [],
+    "responses": {
+      "200": {
+        "code": "200",
+        "description": "Confirms that the information was uploaded.",
+        "line": 177,
+        "typedef": null
+      },
+      "default": {
+        "code": "default",
+        "description": "Unexpected error",
+        "line": 179,
+        "typedef": null
+      }
+    }
+  },
+  {
+    "consumes": [],
+    "description": "The User Activity endpoint returns data about a user's lifetime activity with Uber. The response will\ninclude pickup locations and times, dropoff locations and times, the distance of past requests, and\ninformation about which products were requested.",
+    "line": 182,
+    "method": "get",
+    "operation_id": "history",
+    "parameters": [
+      {
+        "description": "Offset the list of returned results by this amount. Default is zero.",
+        "in_what": "query",
+        "json_schema": {
+          "identifier": "",
+          "text": ""
+        },
+        "line": 190,
+        "name": "offset",
+        "required": false,
+        "typedef": {
+          "description": "",
+          "format": "int32",
+          "identifier": "",
+          "json_schema": {
+            "identifier": "",
+            "text": ""
+          },
+          "line": 0,
+          "pattern": "",
+          "type": "integer"
+        }
+      },
+      {
+        "description": "Number of items to retrieve. Default is 5, maximum is 100.",
+        "in_what": "query",
+        "json_schema": {
+          "identifier": "",
+          "text": ""
+        },
+        "line": 195,
+        "name": "limit",
+        "required": false,
+        "typedef": {
+          "description": "",
+          "format": "int32",
+          "identifier": "",
+          "json_schema": {
+            "identifier": "",
+            "text": ""
+          },
+          "line": 0,
+          "pattern": "",
+          "type": "integer"
+        }
+      }
+    ],
+    "path": "/history",
+    "produces": [],
+    "responses": {
+      "200": {
+        "code": "200",
+        "description": "History information for the given user",
+        "line": 202,
+        "typedef": "reference to a typedef with identifier Activities"
+      },
+      "default": {
+        "code": "default",
+        "description": "Unexpected error",
+        "line": 206,
+        "typedef": null
+      }
+    }
+  }
+]

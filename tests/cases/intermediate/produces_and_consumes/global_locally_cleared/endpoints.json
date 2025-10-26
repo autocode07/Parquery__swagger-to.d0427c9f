@@ -1,0 +1,20 @@
+[
+  {
+    "consumes": [],
+    "description": "",
+    "line": 12,
+    "method": "get",
+    "operation_id": "test_me",
+    "parameters": [],
+    "path": "/",
+    "produces": [],
+    "responses": {
+      "200": {
+        "code": "200",
+        "description": "Success",
+        "line": 17,
+        "typedef": null
+      }
+    }
+  }
+]
