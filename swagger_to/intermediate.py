@@ -580,7 +580,8 @@ def _anonymous_or_get_parameter(original_param: swagger_to.swagger.Parameter, ty
     return _to_parameter(original_param=original_param, typedefs=typedefs)
 
 
-def _to_response(swagger_response: swagger_to.swagger.Response, typedefs: MutableMapping[str, Typedef]) -> Response:
+def _to_response(swagger_response: swagger_to.swagger.Response, typedefs:
+    MutableMapping[str, Typedef]) ->Response:
     """
     Translate the endpoint response from the original Swagger spec to an intermediate representation.
 
@@ -588,33 +589,16 @@ def _to_response(swagger_response: swagger_to.swagger.Response, typedefs: Mutabl
     :param typedefs: table of type definitions in intermediate representation
     :return: intermediate representation of an endpoint response
     """
-    resp = Response()
-    resp.description = swagger_response.description
-    resp.code = swagger_response.code
-    resp.line = swagger_response.__lineno__
-
-    swagger_typedef = None  # type: Optional[swagger_to.swagger.Typedef]
-
-    if swagger_response.type != '':
-        if swagger_response.type not in PRIMITIVE_SWAGGER_TYPES:
-            raise ValueError("Expected type of a parameter to be one of {!r}, but got: {!r}".format(
-                PRIMITIVE_SWAGGER_TYPES, swagger_response.type))
-
-        swagger_typedef = swagger_to.swagger.Typedef()
-        swagger_typedef.type = swagger_response.type
-        swagger_typedef.format = swagger_response.format
-        swagger_typedef.pattern = swagger_response.pattern
-
-    elif swagger_response.schema is not None:
-        swagger_typedef = swagger_response.schema
+    response = Response()
+    response.description = swagger_response.description
+    response.line = swagger_response.__lineno__
+    
+    if swagger_response.schema is not None:
+        response.typedef = _anonymous_or_get_typedef(original_typedef=swagger_response.schema, typedefs=typedefs)
     else:
-        # no typedef will be set for this response
-        pass
-
-    if swagger_typedef is not None:
-        resp.typedef = _anonymous_or_get_typedef(original_typedef=swagger_typedef, typedefs=typedefs)
-
-    return resp
+        response.typedef = None
+    
+    return response
 
 
 def _to_endpoint(swagger: swagger_to.swagger.Swagger, method: swagger_to.swagger.Method,
