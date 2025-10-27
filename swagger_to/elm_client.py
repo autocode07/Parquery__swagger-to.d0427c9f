@@ -505,28 +505,26 @@ def _write_decoder(typedef: Typedef, fid: TextIO) -> None:
         raise ValueError("Expected a typedef with an identifier, but got a typedef with an empty identifier.")
 
     if isinstance(typedef, Recorddef):
-        record_id = typedef.identifier
-        fid.write("decode{0} : Json.Decode.Decoder {0}\n".format(record_id))
-        fid.write("decode{} =\n".format(record_id))
-        fid.write(INDENT + 'Json.Decode.Pipeline.decode {}\n'.format(record_id))
-        prefix = 2 * INDENT + '|> '
-
+        fid.write("decode{0} : Json.Decode.Decoder {0}\n".format(typedef.identifier))
+        fid.write("decode{} =\n".format(typedef.identifier))
+        fid.write(INDENT + 'Json.Decode.Pipeline.decode {}\n'.format(typedef.identifier))
+        
         for prop in typedef.properties.values():
-            snake_case_name = swagger_to.snake_case(identifier=prop.name)
-
             if prop.typedef is None:
                 raise ValueError("Unexpected None typedef of prop {!r} in type {!r}".format(
                     prop.name, typedef.identifier))
 
-            decoder = _argument_decoder_expression(typedef=prop.typedef, path='{}.{}'.format(record_id, prop.name))
-            if prop.required:
-                fid.write(prefix + 'Json.Decode.Pipeline.required "{}" {}\n'.format(snake_case_name, decoder))
+            decoder = _type_decoder(typedef=prop.typedef, path='{}.{}'.format(typedef.identifier, prop.name))
+            if not prop.required:
+                fid.write(INDENT * 2 + '|> Json.Decode.Pipeline.optional "{}" ({}) Nothing\n'.format(
+                    swagger_to.snake_case(identifier=prop.name), decoder))
             else:
-                fid.write(prefix + 'Json.Decode.Pipeline.optional "{}" (Json.Decode.nullable {}) Nothing\n'.format(
-                    snake_case_name, decoder))
+                fid.write(INDENT * 2 + '|> Json.Decode.Pipeline.required "{}" ({})\n'.format(
+                    swagger_to.snake_case(identifier=prop.name), decoder))
 
     elif isinstance(typedef, (Booldef, Intdef, Floatdef, Stringdef, Listdef, Dictdef)):
         bracketed_type_expression = _argument_expression(typedef=typedef, path=typedef.identifier)
+        
         fid.write("decode{} : Json.Decode.Decoder {}\n".format(typedef.identifier, bracketed_type_expression))
         fid.write("decode{} =\n".format(typedef.identifier))
         fid.write(INDENT + "{}".format(_type_decoder(typedef=typedef, path=typedef.identifier)))
