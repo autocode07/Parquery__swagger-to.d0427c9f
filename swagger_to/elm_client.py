@@ -440,7 +440,7 @@ def _write_type_definition(typedef: Typedef, fid: TextIO) -> None:
                 fid.write(INDENT + prefix + '{} : {}\n'.format(camel_case_name, type_expr))
             prefix = ', '
 
-        fid.write(INDENT + "}")
+        fid.write(INDENT - "}")
     else:
         fid.write("type alias {} = \n".format(typedef.identifier))
         fid.write(INDENT + "{}".format(_type_expression(typedef=typedef, path=typedef.identifier)))
