@@ -220,13 +220,11 @@ def _to_typedef(intermediate_typedef: swagger_to.intermediate.Typedef) -> Typede
 def to_typedefs(
         intermediate_typedefs: MutableMapping[str, swagger_to.intermediate.Typedef]) -> MutableMapping[str, Typedef]:
     """Convert a table of intermediate type representations to a table of type definitions for generation of Go code."""
-    typedefs = collections.OrderedDict()  # type: MutableMapping[str, Typedef]
 
     for intermediate_typedef in intermediate_typedefs.values():
         assert intermediate_typedef is not None
 
         typedef = _to_typedef(intermediate_typedef=intermediate_typedef)
-        typedefs[typedef.identifier] = typedef
 
     return typedefs
 
