@@ -945,31 +945,6 @@ def _type_encoder(typedef: Typedef, path: Optional[str] = None) -> str:
 
     if isinstance(typedef, Booldef):
         return 'Json.Encode.bool'
-    elif isinstance(typedef, Floatdef):
-        return 'Json.Encode.float'
-    elif isinstance(typedef, Intdef):
-        return 'Json.Encode.int'
-    elif isinstance(typedef, Stringdef):
-        return 'Json.Encode.string'
-    elif isinstance(typedef, Listdef):
-        if typedef.items is None:
-            raise ValueError("Unexpected None items in typedef {!r}".format(typedef.identifier))
-
-        return 'Json.Encode.list <| List.map ' + _type_encoder(typedef=typedef.items, path=str(path) + '.items')
-    elif isinstance(typedef, Dictdef):
-        if typedef.values is None:
-            raise ValueError("Unexpected None values in typedef {!r}".format(typedef.identifier))
-
-        return 'Json.Encode.Extra.dict identity ' + _type_encoder(typedef=typedef.values, path=str(path) + '.values')
-    elif isinstance(typedef, Recorddef):
-        if typedef.identifier == '':
-            raise NotImplementedError(
-                "Translating an anonymous class to an Elm type expression is not supported: {}".format(path))
-
-        return 'encode' + typedef.identifier
-    else:
-        raise NotImplementedError("Translating the typedef to an encoder is not supported: {!r}: {}".format(
-            type(typedef), path))
 
 
 def _type_decoder(typedef: Typedef, path: Optional[str] = None) -> str:
