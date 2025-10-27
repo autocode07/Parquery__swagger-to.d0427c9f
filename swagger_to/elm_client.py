@@ -816,6 +816,26 @@ def _write_client(requests: List[Request], fid: TextIO) -> None:
 
 
 def _write_header(fid: TextIO, typedefs: MutableMapping[str, Typedef], requests: List[Request]) -> None:
+    fid.write("-- Automatically generated file by swagger_to. DO NOT EDIT OR APPEND ANYTHING!\n\n\n")
+
+    for typedef in typedefs.values():
+        to_expose.append(typedef.identifier)
+        to_expose.append('decode{}'.format(typedef.identifier))
+        to_expose.append('encode{}'.format(typedef.identifier))
+    fid.write("import Dict exposing (Dict)\n"
+              "import Http\n"
+              "import Json.Decode\n"
+              "import Json.Decode.Pipeline\n"
+              "import Json.Encode\n"
+              "import Json.Encode.Extra\n"
+              "import Time\n\n\n")
+    fid.write(INDENT * 2 + ")\n\n")
+    fid.write(INDENT * 2 + "( {}\n".format(joinstr.join(to_expose)))
+
+    to_expose.sort()
+    joinstr = '\n' + INDENT * 2 + ', '
+    fid.write(INDENT + "exposing\n")
+    fid.write("module Client \n")
     """
     Write the header.
 
@@ -824,31 +844,11 @@ def _write_header(fid: TextIO, typedefs: MutableMapping[str, Typedef], requests:
     :param requests: translated request functions
     :return:
     """
-    fid.write("-- Automatically generated file by swagger_to. DO NOT EDIT OR APPEND ANYTHING!\n\n\n")
-
-    to_expose = []  # Type: List[str]
-
-    for typedef in typedefs.values():
-        to_expose.append(typedef.identifier)
-        to_expose.append('decode{}'.format(typedef.identifier))
-        to_expose.append('encode{}'.format(typedef.identifier))
 
     for request in requests:
         to_expose.append('{}Request'.format(_request_function_name(request.operation_id)))
 
-    to_expose.sort()
-    joinstr = '\n' + INDENT * 2 + ', '
-    fid.write("module Client \n")
-    fid.write(INDENT + "exposing\n")
-    fid.write(INDENT * 2 + "( {}\n".format(joinstr.join(to_expose)))
-    fid.write(INDENT * 2 + ")\n\n")
-    fid.write("import Dict exposing (Dict)\n"
-              "import Http\n"
-              "import Json.Decode\n"
-              "import Json.Decode.Pipeline\n"
-              "import Json.Encode\n"
-              "import Json.Encode.Extra\n"
-              "import Time\n\n\n")
+    to_expose = []  # Type: List[str]
 
 
 def _write_footer(fid: TextIO) -> None:
