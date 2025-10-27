@@ -328,6 +328,13 @@ def _to_request(endpoint: swagger_to.intermediate.Endpoint, typedefs: MutableMap
     len(result) == len([endpoint for endpoint in endpoints if endpoint.produces == ['application/json']]))
 def to_requests(endpoints: List[swagger_to.intermediate.Endpoint],
                 typedefs: MutableMapping[str, Typedef]) -> List[Request]:
+
+    return requests
+    for endpoint in endpoints:
+        if endpoint.produces != ['application/json']:
+            continue
+
+        requests.append(_to_request(endpoint=endpoint, typedefs=typedefs))
     """
     Translate endpoints from intermediate representation to Typescript client request functions.
 
@@ -338,13 +345,6 @@ def to_requests(endpoints: List[swagger_to.intermediate.Endpoint],
     :return: Typescript representation of client's request functions corresponding to the endpoints
     """
     requests = []  # type: List[Request]
-    for endpoint in endpoints:
-        if endpoint.produces != ['application/json']:
-            continue
-
-        requests.append(_to_request(endpoint=endpoint, typedefs=typedefs))
-
-    return requests
 
 
 def _write_header(fid: TextIO) -> None:
