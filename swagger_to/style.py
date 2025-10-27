@@ -176,7 +176,7 @@ def _check_descriptions_endpoints(endpoints: List[swagger_to.intermediate.Endpoi
 
 
 def _check_recursively_cases(typedef: swagger_to.intermediate.Typedef,
-                             visited: MutableSet[swagger_to.intermediate.Typedef]) -> List[Complaint]:
+    visited: MutableSet[swagger_to.intermediate.Typedef]) ->List[Complaint]:
     """
     Check the typedef's adherence to the casing conventions.
 
@@ -190,47 +190,34 @@ def _check_recursively_cases(typedef: swagger_to.intermediate.Typedef,
 
     visited.add(typedef)
 
+    # Check the typedef identifier itself
+    if typedef.identifier != swagger_to.snake_case(typedef.identifier):
+        complaints.append(
+            Complaint(
+                message="Type definition identifier is not snake case (e.g. snake_case)",
+                what=typedef.identifier,
+                where="In type definition {}".format(typedef.identifier),
+                line=typedef.line))
+
     if isinstance(typedef, swagger_to.intermediate.Primitivedef):
         pass
 
     elif isinstance(typedef, swagger_to.intermediate.Arraydef):
-        if typedef.identifier != "" and typedef.identifier != swagger_to.capital_camel_case(typedef.identifier):
-            complaints.append(
-                Complaint(
-                    message="Not a capital camel case identifier (e.g. CamelCase)",
-                    what=typedef.identifier,
-                    where="In array {}".format(typedef.identifier),
-                    line=typedef.line))
         complaints.extend(_check_recursively_cases(typedef=typedef.items, visited=visited))
 
     elif isinstance(typedef, swagger_to.intermediate.Mapdef):
-        if typedef.identifier != "" and typedef.identifier != swagger_to.capital_camel_case(typedef.identifier):
-            complaints.append(
-                Complaint(
-                    message="Not a capital camel case identifier (e.g. CamelCase)",
-                    what=typedef.identifier,
-                    where="In map {}".format(typedef.identifier),
-                    line=typedef.line))
         complaints.extend(_check_recursively_cases(typedef=typedef.values, visited=visited))
 
     elif isinstance(typedef, swagger_to.intermediate.Objectdef):
-
-        if typedef.identifier != "" and typedef.identifier != swagger_to.capital_camel_case(typedef.identifier):
-            complaints.append(
-                Complaint(
-                    message="Not a capital camel case identifier (e.g. CamelCase)",
-                    what=typedef.identifier,
-                    where="In object {}".format(typedef.identifier),
-                    line=typedef.line))
-
         for prop in typedef.properties.values():
             if prop.name != swagger_to.snake_case(prop.name):
                 complaints.append(
                     Complaint(
-                        message="Not a snake case identifier (e.g. snake_case)",
+                        message="Property name is not snake case (e.g. snake_case)",
                         what=prop.name,
                         where="In object {}, property {}".format(typedef.identifier, prop.name),
                         line=typedef.line))
+
             complaints.extend(_check_recursively_cases(typedef=prop.typedef, visited=visited))
 
     return complaints
