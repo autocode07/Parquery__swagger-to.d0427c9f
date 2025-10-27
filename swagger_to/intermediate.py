@@ -285,9 +285,6 @@ def _anonymous_or_get_typedef(original_typedef: swagger_to.swagger.Typedef,
                 original_typedef=original_typedef.additional_properties, typedefs=typedefs)
 
         elif original_typedef.all_of is None and len(original_typedef.properties) == 0:
-            typedef = AnyValuedef()
-
-        else:
             typedef = Objectdef()
             typedef.required = original_typedef.required
 
@@ -315,6 +312,8 @@ def _anonymous_or_get_typedef(original_typedef: swagger_to.swagger.Typedef,
                 properties[prop_name] = propdef
 
             typedef.properties = properties
+        else:
+            typedef = AnyValuedef()
 
     elif original_typedef.type == '':
         typedef = AnyValuedef()
