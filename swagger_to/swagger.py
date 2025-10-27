@@ -391,103 +391,86 @@ def parse_yaml(stream: Any) -> Tuple[Swagger, List[str]]:
     :param stream: YAML representation of the Swagger spec satisfying file interface
     :return: (parsed Swagger specification, parsing errors if any)
     """
-    pass  # needed for pydocstyle
-
-    # Adapted from https://stackoverflow.com/questions/5121931/in-python-how-can-you-load-yaml-mappings-as-ordereddicts
-    # and https://stackoverflow.com/questions/13319067/parsing-yaml-return-with-line-number
-
-    class Loader(yaml.SafeLoader):
-        pass
-
-    def construct_mapping(loader, node, deep=False):
-        loader.flatten_mapping(node)
-        mapping = yaml.constructor.Constructor.construct_pairs(loader, node, deep=deep)
-
-        # Enforce keys to be strings,
-        # see https://stackoverflow.com/questions/50045617/yaml-load-force-dict-keys-to-strings
-
-        data = collections.OrderedDict([(str(k), v) for k, v in mapping])
-
-        return RawDict(adict=data, source=stream.name, lineno=node.start_mark.line)
-
-    Loader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, construct_mapping)
-
-    raw_dict = cast(RawDict, yaml.load(stream, Loader))
-
-    ##
-    # Validate the raw dict against the JSON schema
-    ##
-
-    try:
-        jsonschema.Draft4Validator.check_schema(swagger_to.swaggerjsonschema.SCHEMA)
-        jsonschema.Draft4Validator(swagger_to.swaggerjsonschema.SCHEMA).validate(raw_dict)
-    except jsonschema.exceptions.ValidationError as err:
-        jsonized_parts = map(json.dumps, list(err.relative_path))
-        # yapf: disable
-        return (
-            Swagger(),
-            [
-                '{}:{}\n\n{}'.format(
-                    '/'.join(jsonized_parts), str(err),
-                    ("We used the JSON schema of OpenAPI 2 from: "
-                     "https://raw.githubusercontent.com/OAI/OpenAPI-Specification/"
-                     "88cd94419e117b154b67b834fa8e471bb98bd346/schemas/v2.0/schema.json"
-                    )
-                )
-            ]
-        ) # yapf: enable
-
-    ##
-    # Parse
-    ##
-
-    swagger = Swagger()
-
     errors = []  # type: List[str]
-
-    if 'tags' in raw_dict:
-        if len(raw_dict['tags']) > 0:
-            for tag in raw_dict['tags']:
-                for key, value in tag.items():
-                    if key == 'name':
-                        swagger.name = value
-
-    if swagger.name == '':
-        errors.append('missing tag "name" in the swagger specification')
-
-    swagger.base_path = raw_dict.get('basePath', '')
-
-    swagger.produces = raw_dict.get('produces', None)
-    swagger.consumes = raw_dict.get('consumes', None)
-
-    for path_id, path_dict in raw_dict.get('paths', RawDict()).items():
-        path, path_errors = _parse_path(raw_dict=path_dict)
-        path.identifier = path_id
-        path.swagger = swagger
-
-        errors.extend(['in path {!r}: {}'.format(path_id, error) for error in path_errors])
-
-        if not path_errors:
-            swagger.paths[path_id] = path
-
-    for def_id, def_dict in raw_dict.get('definitions', RawDict()).items():
-        typedef, def_errors = _parse_typedef(raw_dict=def_dict)
-
-        errors.extend(['in definition {!r}: {}'.format(def_id, error) for error in def_errors])
-
-        if not def_errors:
-            swagger.definitions[def_id] = Definition(identifier=def_id, typedef=typedef, swagger=swagger)
-
-    for param_id, param_dict in raw_dict.get('parameters', RawDict()).items():
-        param, param_errors = _parse_parameter(raw_dict=param_dict)
-
-        errors.extend(['in parameter {!r}: {}'.format(param_id, error) for error in param_errors])
-
-        if not param_errors:
-            swagger.parameters[param_id] = param
-
-    swagger.raw_dict = raw_dict
-
+    
+    # Create a custom YAML loader that creates RawDict objects with line numbers
+    class RawDictLoader(yaml.SafeLoader):
+        pass
+    
+    def construct_mapping(loader, node):
+        loader.flatten_mapping(node)
+        raw_dict = RawDict()
+        raw_dict.lineno = node.start_mark.line + 1  # YAML line numbers are 0-based
+        raw_dict.source = getattr(stream, 'name', '<stream>')
+        
+        for key_node, value_node in node.value:
+            key = loader.construct_object(key_node)
+            value = loader.construct_object(value_node)
+            raw_dict[key] = value
+            
+        return raw_dict
+    
+    RawDictLoader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, construct_mapping)
+    
+    try:
+        raw_swagger = yaml.load(stream, Loader=RawDictLoader)
+    except yaml.YAMLError as e:
+        errors.append(f"YAML parsing error: {e}")
+        return Swagger(), errors
+    
+    if not isinstance(raw_swagger, RawDict):
+        errors.append("Expected a dictionary at the root level")
+        return Swagger(), errors
+    
+    swagger = Swagger()
+    swagger.raw_dict = raw_swagger
+    
+    # Parse basic information
+    info = raw_swagger.get('info', RawDict())
+    if isinstance(info, RawDict):
+        swagger.name = info.get('title', '')
+        swagger.description = info.get('description', '').strip()
+    
+    swagger.base_path = raw_swagger.get('basePath', '')
+    swagger.produces = raw_swagger.get('produces', None)
+    swagger.consumes = raw_swagger.get('consumes', None)
+    
+    # Parse definitions
+    definitions = raw_swagger.get('definitions', RawDict())
+    if isinstance(definitions, RawDict):
+        for def_name, def_dict in definitions.items():
+            if isinstance(def_dict, RawDict):
+                typedef, def_errors = _parse_typedef(raw_dict=def_dict)
+                errors.extend([f'in definition {def_name!r}: {error}' for error in def_errors])
+                
+                if not def_errors:
+                    definition = Definition(identifier=def_name, typedef=typedef, swagger=swagger)
+                    swagger.definitions[def_name] = definition
+    
+    # Parse parameters
+    parameters = raw_swagger.get('parameters', RawDict())
+    if isinstance(parameters, RawDict):
+        for param_name, param_dict in parameters.items():
+            if isinstance(param_dict, RawDict):
+                param, param_errors = _parse_parameter(raw_dict=param_dict)
+                errors.extend([f'in parameter {param_name!r}: {error}' for error in param_errors])
+                
+                if not param_errors:
+                    swagger.parameters[param_name] = param
+    
+    # Parse paths
+    paths = raw_swagger.get('paths', RawDict())
+    if isinstance(paths, RawDict):
+        for path_name, path_dict in paths.items():
+            if isinstance(path_dict, RawDict):
+                path, path_errors = _parse_path(raw_dict=path_dict)
+                path.identifier = path_name
+                path.swagger = swagger
+                errors.extend([f'in path {path_name!r}: {error}' for error in path_errors])
+                
+                if not path_errors:
+                    swagger.paths[path_name] = path
+    
     return swagger, errors
 
 
