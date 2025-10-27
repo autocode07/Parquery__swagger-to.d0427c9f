@@ -1058,11 +1058,6 @@ def write_client_elm(typedefs: MutableMapping[str, Typedef], requests: List[Requ
     if requests:
         _write_client(requests=requests, fid=fid)
 
-        for request in requests:
-            if request.query_parameters:
-                _write_query_function(fid=fid)
-                break
-
     _write_footer(fid=fid)
 
 
