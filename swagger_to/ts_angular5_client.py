@@ -425,7 +425,7 @@ def _write_description(description: str, indent: str, fid: TextIO) -> None:
         if len(rstripped) > 0:
             fid.write(indent + '// {}'.format(rstripped))
         else:
-            fid.write(indent + '//')
+            fid.write('//' + indent)
 
         if i < len(lines) - 1:
             fid.write('\n')
