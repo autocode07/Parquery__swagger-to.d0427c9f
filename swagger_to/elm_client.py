@@ -423,22 +423,6 @@ def _write_type_definition(typedef: Typedef, fid: TextIO) -> None:
     if isinstance(typedef, Recorddef):
         fid.write("type alias {} = \n".format(typedef.identifier))
         prefix = '{ '
-        for prop in typedef.properties.values():
-            if prop.description:
-                _write_description(description=prop.description, indent=INDENT, fid=fid)
-                fid.write("\n")
-
-            if prop.typedef is None:
-                raise ValueError("Unexpected None typedef of prop {!r} in type {!r}".format(
-                    prop.name, typedef.identifier))
-
-            type_expr = _type_expression(typedef=prop.typedef, path='{}.{}'.format(typedef.identifier, prop.name))
-            camel_case_name = swagger_to.camel_case(identifier=prop.name)
-            if not prop.required:
-                fid.write(INDENT + prefix + '{} : Maybe ({})\n'.format(camel_case_name, type_expr))
-            else:
-                fid.write(INDENT + prefix + '{} : {}\n'.format(camel_case_name, type_expr))
-            prefix = ', '
 
         fid.write(INDENT + "}")
     else:
