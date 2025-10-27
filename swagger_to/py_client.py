@@ -356,7 +356,8 @@ def _to_response(intermediate_response: swagger_to.intermediate.Response,
     enabled=icontract.SLOW)
 # yapf: enable
 @icontract.ensure(lambda result: all(isinstance(param.typedef, Filedef) for param in result.file_parameters))
-def _to_request(endpoint: swagger_to.intermediate.Endpoint, typedefs: MutableMapping[str, Typedef]) -> Request:
+def _to_request(endpoint: swagger_to.intermediate.Endpoint, typedefs:
+    MutableMapping[str, Typedef]) ->Request:
     """
     Translate an endpoint from an intermediate representation to a Python client request function.
 
@@ -364,120 +365,56 @@ def _to_request(endpoint: swagger_to.intermediate.Endpoint, typedefs: MutableMap
     :param typedefs: table of type definitions in Python representation
     :return: Python representation of the client request function
     """
-    req = Request()
-    req.description = endpoint.description
-    req.method = endpoint.method
-    req.operation_id = endpoint.operation_id
-    req.path = endpoint.path
-
-    ##
-    # Generate identifiers corresponding to the parameters.
-    ##
-
-    for intermediate_param in endpoint.parameters:
-        if intermediate_param.name == "":
-            raise ValueError("Unexpected empty intermediate parameter name in the endpoint: {}".format(
-                endpoint.operation_id))
-
-    param_to_identifier = {
-        intermediate_param: swagger_to.snake_case(identifier=intermediate_param.name)
-        for intermediate_param in endpoint.parameters
-    }
-
-    identifiers = list(param_to_identifier.values())
-    needs_location_prefix = len(set(identifiers)) != len(identifiers)
-    if needs_location_prefix:
-        param_to_identifier = {
-            inter_param: swagger_to.snake_case(identifier="{}_{}".format(inter_param.in_what, inter_param.name))
-            for inter_param in endpoint.parameters
-        }
-
-        ##
-        # Assert that there are no conflicts at this point
-        ##
-
-        by_identifier = collections.defaultdict(
-            list)  # type: MutableMapping[str, List[swagger_to.intermediate.Parameter]]
-        for inter_param, identifier in param_to_identifier.items():
-            by_identifier[identifier].append(inter_param)
-
-        # yapf: disable
-        msgs = [
-            "in the endpoint {} {} for the identifier {!r}: {}".format(
-                endpoint.method.upper(), endpoint.path, identifier, ", ".join(
-                    ["{} in {}".format(inter_param.name, inter_param.in_what)
-                     for inter_param in inter_params]))
-            for identifier, inter_params in by_identifier.items()
-            if len(inter_params) > 1
-        ]
-        # yapf: enable
-
-        if len(msgs) > 0:
-            raise ValueError("There are conflicting identifiers for parameters:\n{}".format("\n".join(msgs)))
-
-    ##
+    request = Request()
+    
+    # Set basic properties
+    request.operation_id = endpoint.operation_id
+    request.path = endpoint.path
+    request.method = endpoint.method
+    request.description = endpoint.description
+    request.produces = endpoint.produces[:]
+    
     # Convert parameters
-    ##
-
-    assert all(intermediate_param in param_to_identifier for intermediate_param in endpoint.parameters), \
-        "Expected all parameters to have a generated argument identifier."
-
-    req.parameters = []
     for intermediate_param in endpoint.parameters:
-        identifier = param_to_identifier[intermediate_param]
-
         param = Parameter()
-        param.identifier = identifier
         param.name = intermediate_param.name
+        param.identifier = intermediate_param.name
         param.in_what = intermediate_param.in_what
-        param.typedef = _anonymous_or_get_typedef(intermediate_typedef=intermediate_param.typedef, typedefs=typedefs)
         param.required = intermediate_param.required
         param.description = intermediate_param.description
-
-        req.parameters.append(param)
-
-    ##
-    # Check that there is only one body parameter
-    ##
-
-    body_parameter_names = [param.name for param in req.parameters if param.in_what == 'body']
-    if len(body_parameter_names) > 1:
-        raise KeyError('Duplicate body parameters in an endpoint: {}'.format(body_parameter_names))
-
-    ##
-    # Categorize parameters
-    ##
-
-    for param in req.parameters:
-        if isinstance(param.typedef, Filedef):
-            req.file_parameters.append(param)
-        elif param.in_what == 'body':
-            req.body_parameter = param
-        elif param.in_what == 'header':
-            req.header_parameters.append(param)
-        elif param.in_what == 'query':
-            req.query_parameters.append(param)
-        elif param.in_what == 'path':
-            req.path_parameters.append(param)
-        elif param.in_what == 'formData':
-            req.formdata_parameters.append(param)
-        else:
-            raise NotImplementedError("Unsupported parameter location: in {}".format(param.in_what))
-
-    # Parameters are sorted so that first come the required ones; python requires the optional parameters to come
-    # at the end.
-    req.parameters.sort(key=lambda param: not param.required)
-
-    ##
+        
+        if intermediate_param.typedef is not None:
+            param.typedef = _anonymous_or_get_typedef(
+                intermediate_typedef=intermediate_param.typedef, 
+                typedefs=typedefs
+            )
+        
+        request.parameters.append(param)
+        
+        # Categorize parameters by type
+        if intermediate_param.in_what == 'body':
+            request.body_parameter = param
+        elif intermediate_param.in_what == 'header':
+            request.header_parameters.append(param)
+        elif intermediate_param.in_what == 'query':
+            request.query_parameters.append(param)
+        elif intermediate_param.in_what == 'path':
+            request.path_parameters.append(param)
+        elif intermediate_param.in_what == 'formData':
+            if isinstance(param.typedef, Filedef):
+                request.file_parameters.append(param)
+            else:
+                request.formdata_parameters.append(param)
+    
     # Convert responses
-    ##
-
-    for code, intermediate_resp in endpoint.responses.items():
-        req.responses[code] = _to_response(intermediate_response=intermediate_resp, typedefs=typedefs)
-
-    req.produces = endpoint.produces[:]
-
-    return req
+    for code, intermediate_response in endpoint.responses.items():
+        response = _to_response(
+            intermediate_response=intermediate_response,
+            typedefs=typedefs
+        )
+        request.responses[code] = response
+    
+    return request
 
 
 @icontract.ensure(lambda endpoints, result: len(endpoints) == len(result))
