@@ -685,8 +685,6 @@ def generate_types_go(package: str, typedefs: Mapping[str, Typedef]) -> str:
     :param typedefs: type definitions
     :return: Golang code
     """
-    # imports
-    import_set = set()  # type: Set[str]
     for typedef in typedefs.values():
         for _, another_typedef in _walk(typedef=typedef, parent=None):
             if isinstance(another_typedef, Primitivedef):
